@@ -6,57 +6,58 @@ proc ArmController(Locality safetyLoc, Locality logLoc,
 	Coordinate pickCoordinate, Coordinate placeCoordinate, int maxIterations) {
 
 	var int numberOfIterations = 0
-
+	var Boolean grippedItem = false;
 	while (!Thread.interrupted && numberOfIterations < maxIterations) {
+		if (!grippedItem) {
+			executeNodeProcess(
+				new ArmControllerMoveOperation(
+					safetyLoc,
+					logLoc,
+					jointsLoc,
+					pickCoordinate,
+					proc {
+						in("ArmMotionCompletedDetected")@sensorLoc
+						out("Grasp")@gripperLoc
+						in("GripperGraspCompletedDetected")@sensorLoc
+						out("Arm", "MoveResult", pickCoordinate, true)@self
+					}
+				)
+			)
+			in("Arm", "MoveResult", pickCoordinate, var Boolean pickResult)@self
+			if (!pickResult) {
+				out("ArmController", "Pick", "Aborted")@logLoc
+				// wait before starting the next iteration
+				sleep(2000)
+			} else {
+				out("ArmController", "Pick", "OK")@logLoc
+				grippedItem = true
+			}
+		}
 
 		executeNodeProcess(
 			new ArmControllerMoveOperation(
 				safetyLoc,
 				logLoc,
 				jointsLoc,
-				pickCoordinate,
+				placeCoordinate,
 				proc {
 					in("ArmMotionCompletedDetected")@sensorLoc
-					out("Grasp")@gripperLoc
-					in("GripperGraspCompletedDetected")@sensorLoc
-					out("Arm", "MoveResult", pickCoordinate, true)@self
+					out("Release")@gripperLoc
+					in("GripperReleaseCompletedDetected")@sensorLoc
+					out("Arm", "MoveResult", placeCoordinate, true)@self
 				}
 			)
 		)
-
-		in("Arm", "MoveResult", pickCoordinate, var Boolean pickResult)@self
-		if (!pickResult) {
-			out("ArmController", "Pick", "Aborted")@logLoc
+		in("Arm", "MoveResult", placeCoordinate, var Boolean placeResult)@self
+		if (!placeResult) {
+			out("ArmController", "Place", "Aborted")@logLoc
 			// wait before starting the next iteration
 			sleep(2000)
 		} else {
-			out("ArmController", "Pick", "OK")@logLoc
-
-			executeNodeProcess(
-				new ArmControllerMoveOperation(
-					safetyLoc,
-					logLoc,
-					jointsLoc,
-					placeCoordinate,
-					proc {
-						in("ArmMotionCompletedDetected")@sensorLoc
-						out("Release")@gripperLoc
-						in("GripperReleaseCompletedDetected")@sensorLoc
-						out("Arm", "MoveResult", placeCoordinate, true)@self
-					}
-				)
-			)
-
-			in("Arm", "MoveResult", placeCoordinate, var Boolean placeResult)@self
-			if (!placeResult) {
-				out("ArmController", "Place", "Aborted")@logLoc
-				// wait before starting the next iteration
-				sleep(2000)
-			} else {
-				out("ArmController", "Place", "OK")@logLoc
-			}
+			out("ArmController", "Place", "OK")@logLoc
+			grippedItem = false
 		}
-
+		
 		numberOfIterations++
 	}
 
