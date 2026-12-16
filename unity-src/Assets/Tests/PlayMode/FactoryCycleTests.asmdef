@@ -1,0 +1,6 @@
+{
+  "name": "FactoryCycleTests",
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}
