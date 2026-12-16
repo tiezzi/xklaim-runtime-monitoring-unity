@@ -5,6 +5,7 @@ import klava.Locality;
 import klava.Tuple;
 import klava.topology.KlavaOrProcess;
 import klava.topology.KlavaProcess;
+import org.eclipse.xtext.xbase.lib.InputOutput;
 
 @SuppressWarnings("all")
 public class LevelMonitor extends KlavaProcess {
@@ -14,13 +15,13 @@ public class LevelMonitor extends KlavaProcess {
 
   private Locality logLoc;
 
-  private Tuple normalTuple;
+  private String normalTuple;
 
-  private Tuple warningTuple;
+  private String warningTuple;
 
-  private Tuple emergencyTuple;
+  private String emergencyTuple;
 
-  public LevelMonitor(final Locality monitorLoc, final Locality safetyLoc, final Locality logLoc, final Tuple normalTuple, final Tuple warningTuple, final Tuple emergencyTuple) {
+  public LevelMonitor(final Locality monitorLoc, final Locality safetyLoc, final Locality logLoc, final String normalTuple, final String warningTuple, final String emergencyTuple) {
     this.monitorLoc = monitorLoc;
     this.safetyLoc = safetyLoc;
     this.logLoc = logLoc;
@@ -33,11 +34,11 @@ public class LevelMonitor extends KlavaProcess {
   public void executeProcess() {
     while ((!Thread.interrupted())) {
       KlavaOrProcess _OrProc = new KlavaOrProcess() {
-        Tuple normalTuple;
+        String normalTuple;
         Locality monitorLoc;
         Locality safetyLoc;
         Locality logLoc;
-        private KlavaOrProcess _initFields(Tuple normalTuple, Locality monitorLoc, Locality safetyLoc, Locality logLoc) {
+        private KlavaOrProcess _initFields(String normalTuple, Locality monitorLoc, Locality safetyLoc, Locality logLoc) {
           this.normalTuple = normalTuple;
           this.monitorLoc = monitorLoc;
           this.safetyLoc = safetyLoc;
@@ -46,7 +47,8 @@ public class LevelMonitor extends KlavaProcess {
         }
         @Override public void executeProcess() {
           {
-            in(this.normalTuple, this.monitorLoc);
+            in(new Tuple(new Object[] {this.normalTuple}), this.monitorLoc);
+            InputOutput.<String>println("-- Normal Level 0");
             Integer k = null;
             Tuple _Tuple = new Tuple(new Object[] {"Level", Integer.class});
             in(_Tuple, this.safetyLoc);
@@ -58,11 +60,11 @@ public class LevelMonitor extends KlavaProcess {
         }
       }._initFields(normalTuple, monitorLoc, safetyLoc, logLoc);
       KlavaOrProcess _OrProc_1 = new KlavaOrProcess() {
-        Tuple warningTuple;
+        String warningTuple;
         Locality monitorLoc;
         Locality safetyLoc;
         Locality logLoc;
-        private KlavaOrProcess _initFields(Tuple warningTuple, Locality monitorLoc, Locality safetyLoc, Locality logLoc) {
+        private KlavaOrProcess _initFields(String warningTuple, Locality monitorLoc, Locality safetyLoc, Locality logLoc) {
           this.warningTuple = warningTuple;
           this.monitorLoc = monitorLoc;
           this.safetyLoc = safetyLoc;
@@ -71,7 +73,8 @@ public class LevelMonitor extends KlavaProcess {
         }
         @Override public void executeProcess() {
           {
-            in(this.warningTuple, this.monitorLoc);
+            in(new Tuple(new Object[] {this.warningTuple}), this.monitorLoc);
+            InputOutput.<String>println("-- Warning Level 1");
             Integer k = null;
             Tuple _Tuple = new Tuple(new Object[] {"Level", Integer.class});
             in(_Tuple, this.safetyLoc);
@@ -83,11 +86,11 @@ public class LevelMonitor extends KlavaProcess {
         }
       }._initFields(warningTuple, monitorLoc, safetyLoc, logLoc);
       KlavaOrProcess _OrProc_2 = new KlavaOrProcess() {
-        Tuple emergencyTuple;
+        String emergencyTuple;
         Locality monitorLoc;
         Locality safetyLoc;
         Locality logLoc;
-        private KlavaOrProcess _initFields(Tuple emergencyTuple, Locality monitorLoc, Locality safetyLoc, Locality logLoc) {
+        private KlavaOrProcess _initFields(String emergencyTuple, Locality monitorLoc, Locality safetyLoc, Locality logLoc) {
           this.emergencyTuple = emergencyTuple;
           this.monitorLoc = monitorLoc;
           this.safetyLoc = safetyLoc;
@@ -96,7 +99,8 @@ public class LevelMonitor extends KlavaProcess {
         }
         @Override public void executeProcess() {
           {
-            in(this.emergencyTuple, this.monitorLoc);
+            in(new Tuple(new Object[] {this.emergencyTuple}), this.monitorLoc);
+            InputOutput.<String>println("-- Emergency Level 2");
             Integer k = null;
             Tuple _Tuple = new Tuple(new Object[] {"Level", Integer.class});
             in(_Tuple, this.safetyLoc);

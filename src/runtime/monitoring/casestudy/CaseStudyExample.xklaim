@@ -1,16 +1,24 @@
 package runtime.monitoring.casestudy
 
 net CaseStudyExampleNet physical "localhost:9999" {
-	node CaseStudyExampleNormal {
+	node CaseStudyExample {
+		val maxMovements = 20
+		
 		val monitorLoc = newloc
+		var movementSensorLoc = newloc
 		val safetyLoc = newloc
 		val logLoc = newloc
 		val jointsLoc = newloc
 		var gripperLoc = newloc
+		
 
 		out("Level", 0)@safetyLoc
+
 		// Proximity Sensor
-		out("NormalRestored")@monitorLoc
+		eval(new ArmProximitySensor(monitorLoc))@self
+		
+		// Movement Sensor
+		eval(new ArmMovementSensor(movementSensorLoc))@self
 
 		// Give some time to ArmMonitor to retrieve from monitorLoc
 		sleep(1000)
@@ -20,20 +28,21 @@ net CaseStudyExampleNet physical "localhost:9999" {
 		// Give some time to ArmController to retrieve from safetyLoc
 		sleep(1000)
 
-		eval(new ArmRobot(jointsLoc, gripperLoc))@self
+		//eval(new ArmRobot(jointsLoc, gripperLoc))@self
+		eval(new ArmJointsActuator(jointsLoc))@self
+		eval(new ArmGripperActuator(gripperLoc))@self
 
 		// CriticalProcess
-		eval(new ArmController(safetyLoc, logLoc, jointsLoc, gripperLoc,
-			new Coordinate("1.0, 2.0, 3.0"),
-			new Coordinate("4.0, 5.0, 6.0")
+		eval(new ArmController(safetyLoc, logLoc, jointsLoc, gripperLoc, movementSensorLoc,
+			new Coordinate(Destination.PICK_COORDINATE),
+			new Coordinate(Destination.PLACE_COORDINATE),
+			maxMovements
 		))@self
 
-		// Give some time to ArmRobot to retrieve tuples from jointsLoc and gripperLoc
-		sleep(1000)
-
-		in("ArmController", "Pick", "OK")@logLoc
-		in("ArmController", "Place", "OK")@logLoc
+        in("ArmControllerEnded")@logLoc
 		println("FINISH")
 		done()
+		
+		
 	}
 }

@@ -3,49 +3,32 @@ package runtime.monitoring.casestudy;
 import java.util.Objects;
 
 public class Coordinate {
-	private double x;
-	private double y;
-	private double z;
-
-	public Coordinate(String coordinate) {
-		String[] parts = coordinate.split(",");
-		this.x = Double.parseDouble(parts[0]);
-		this.y = Double.parseDouble(parts[1]);
-		this.z = Double.parseDouble(parts[2]);
+	private String coordinate;
+	
+	public Coordinate(Destination destination) {
+		coordinate = destination.toString();
+	}
+	
+	public Coordinate(String destination) {
+		coordinate = destination;
+	}
+	
+	public Coordinate() {
+		coordinate = Destination.INITIAL_COORDINATE.toString();
 	}
 
-	public double getX() {
-		return x;
-	}
-
-	public void setX(double x) {
-		this.x = x;
-	}
-
-	public double getY() {
-		return y;
-	}
-
-	public void setY(double y) {
-		this.y = y;
-	}
-
-	public double getZ() {
-		return z;
-	}
-
-	public void setZ(double z) {
-		this.z = z;
+	public String getCoordinate() {
+		return coordinate;
 	}
 
 	@Override
 	public String toString() {
-		return String.format("%.2f,%.2f,%.2f", x, y, z);
+		return coordinate;
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(x, y, z);
+		return Objects.hash(coordinate);
 	}
 
 	@Override
@@ -57,8 +40,6 @@ public class Coordinate {
 		if (getClass() != obj.getClass())
 			return false;
 		Coordinate other = (Coordinate) obj;
-		return Double.doubleToLongBits(x) == Double.doubleToLongBits(other.x)
-				&& Double.doubleToLongBits(y) == Double.doubleToLongBits(other.y)
-				&& Double.doubleToLongBits(z) == Double.doubleToLongBits(other.z);
+		return Objects.equals(coordinate, other.coordinate);
 	}
 }

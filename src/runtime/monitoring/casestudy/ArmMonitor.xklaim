@@ -4,8 +4,8 @@ import klava.Locality
 
 proc ArmMonitor(Locality monitorLoc, Locality safetyLoc, Locality logLoc) {
 	executeNodeProcess(new LevelMonitor(monitorLoc, safetyLoc, logLoc,
-		new Tuple("NormalRestored"), // Operator leaves perimeter
-		new Tuple("WarningDetected"), // Operator enters outer perimeter
-		new Tuple("EmergencyDetected") // Operator enters inner perimeter
+		"NormalRestored", // Operator leaves perimeter
+		"WarningDetected", // Operator enters outer perimeter
+		"EmergencyDetected" // Operator enters inner perimeter
 	))
 }

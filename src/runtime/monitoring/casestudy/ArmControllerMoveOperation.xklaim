@@ -8,19 +8,17 @@ proc ArmControllerMoveOperation(Locality safetyLoc, Locality logLoc, Locality jo
 		// normal process
 		proc {
 			out("Move", "Normal", target)@jointsLoc
-			executeNodeProcess(afterMove)
-			out("Arm", "MoveResult", true)@self
+			executeNodeProcess(afterMove)			
 		},
 		// reduced process
 		proc{
 			out("Move", "Slowly", target)@jointsLoc
-			executeNodeProcess(afterMove)
-			out("Arm", "MoveResult", true)@self
+			executeNodeProcess(afterMove)			
 		},
 		// halt process
 		proc {
 			out("Move", "Halt", target)@jointsLoc
-			out("Arm", "MoveResult", false)@self
+			out("Arm", "MoveResult", target, false)@self
 		}
 	))
 }

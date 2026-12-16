@@ -12,33 +12,38 @@ import org.mikado.imc.common.IMCException;
 
 @SuppressWarnings("all")
 public class CaseStudyExampleNet extends LogicalNet {
-  private static final LogicalLocality CaseStudyExampleNormal = new LogicalLocality("CaseStudyExampleNormal");
+  private static final LogicalLocality CaseStudyExample = new LogicalLocality("CaseStudyExample");
 
-  public static class CaseStudyExampleNormal extends ClientNode {
-    private static class CaseStudyExampleNormalProcess extends KlavaNodeCoordinator {
+  public static class CaseStudyExample extends ClientNode {
+    private static class CaseStudyExampleProcess extends KlavaNodeCoordinator {
       @Override
       public void executeProcess() {
         try {
+          final int maxMovements = 20;
           final PhysicalLocality monitorLoc = this.newloc();
+          PhysicalLocality movementSensorLoc = this.newloc();
           final PhysicalLocality safetyLoc = this.newloc();
           final PhysicalLocality logLoc = this.newloc();
           final PhysicalLocality jointsLoc = this.newloc();
           PhysicalLocality gripperLoc = this.newloc();
           out(new Tuple(new Object[] {"Level", 0}), safetyLoc);
-          out(new Tuple(new Object[] {"NormalRestored"}), monitorLoc);
+          ArmProximitySensor _armProximitySensor = new ArmProximitySensor(monitorLoc);
+          eval(_armProximitySensor, this.self);
+          ArmMovementSensor _armMovementSensor = new ArmMovementSensor(movementSensorLoc);
+          eval(_armMovementSensor, this.self);
           Thread.sleep(1000);
           ArmMonitor _armMonitor = new ArmMonitor(monitorLoc, safetyLoc, logLoc);
           eval(_armMonitor, this.self);
           Thread.sleep(1000);
-          ArmRobot _armRobot = new ArmRobot(jointsLoc, gripperLoc);
-          eval(_armRobot, this.self);
-          Coordinate _coordinate = new Coordinate("1.0, 2.0, 3.0");
-          Coordinate _coordinate_1 = new Coordinate("4.0, 5.0, 6.0");
-          ArmController _armController = new ArmController(safetyLoc, logLoc, jointsLoc, gripperLoc, _coordinate, _coordinate_1);
+          ArmJointsActuator _armJointsActuator = new ArmJointsActuator(jointsLoc);
+          eval(_armJointsActuator, this.self);
+          ArmGripperActuator _armGripperActuator = new ArmGripperActuator(gripperLoc);
+          eval(_armGripperActuator, this.self);
+          Coordinate _coordinate = new Coordinate(Destination.PICK_COORDINATE);
+          Coordinate _coordinate_1 = new Coordinate(Destination.PLACE_COORDINATE);
+          ArmController _armController = new ArmController(safetyLoc, logLoc, jointsLoc, gripperLoc, movementSensorLoc, _coordinate, _coordinate_1, maxMovements);
           eval(_armController, this.self);
-          Thread.sleep(1000);
-          in(new Tuple(new Object[] {"ArmController", "Pick", "OK"}), logLoc);
-          in(new Tuple(new Object[] {"ArmController", "Place", "OK"}), logLoc);
+          in(new Tuple(new Object[] {"ArmControllerEnded"}), logLoc);
           InputOutput.<String>println("FINISH");
           this.done();
         } catch (Throwable _e) {
@@ -47,12 +52,12 @@ public class CaseStudyExampleNet extends LogicalNet {
       }
     }
 
-    public CaseStudyExampleNormal() {
-      super(new PhysicalLocality("localhost:9999"), new LogicalLocality("CaseStudyExampleNormal"));
+    public CaseStudyExample() {
+      super(new PhysicalLocality("localhost:9999"), new LogicalLocality("CaseStudyExample"));
     }
 
     public void addMainProcess() throws IMCException {
-      KlavaNodeCoordinator _coordinator = new CaseStudyExampleNet.CaseStudyExampleNormal.CaseStudyExampleNormalProcess();
+      KlavaNodeCoordinator _coordinator = new CaseStudyExampleNet.CaseStudyExample.CaseStudyExampleProcess();
       setMainCoordinator(_coordinator);
       addNodeCoordinator(_coordinator);
     }
@@ -63,8 +68,8 @@ public class CaseStudyExampleNet extends LogicalNet {
   }
 
   public void addNodes() throws IMCException {
-    CaseStudyExampleNet.CaseStudyExampleNormal caseStudyExampleNormal = new CaseStudyExampleNet.CaseStudyExampleNormal();
-    addManagedNode(caseStudyExampleNormal);
-    caseStudyExampleNormal.addMainProcess();
+    CaseStudyExampleNet.CaseStudyExample caseStudyExample = new CaseStudyExampleNet.CaseStudyExample();
+    addManagedNode(caseStudyExample);
+    caseStudyExample.addMainProcess();
   }
 }

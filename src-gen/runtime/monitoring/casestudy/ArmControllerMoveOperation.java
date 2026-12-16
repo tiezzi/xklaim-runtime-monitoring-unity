@@ -40,7 +40,6 @@ public class ArmControllerMoveOperation extends KlavaProcess {
         {
           out(new Tuple(new Object[] {"Move", "Normal", this.target}), this.jointsLoc);
           this.executeNodeProcess(this.afterMove);
-          out(new Tuple(new Object[] {"Arm", "MoveResult", true}), this.self);
         }
       }
     }._initFields(target, jointsLoc, afterMove);
@@ -58,7 +57,6 @@ public class ArmControllerMoveOperation extends KlavaProcess {
         {
           out(new Tuple(new Object[] {"Move", "Slowly", this.target}), this.jointsLoc);
           this.executeNodeProcess(this.afterMove);
-          out(new Tuple(new Object[] {"Arm", "MoveResult", true}), this.self);
         }
       }
     }._initFields(target, jointsLoc, afterMove);
@@ -73,7 +71,7 @@ public class ArmControllerMoveOperation extends KlavaProcess {
       @Override public void executeProcess() {
         {
           out(new Tuple(new Object[] {"Move", "Halt", this.target}), this.jointsLoc);
-          out(new Tuple(new Object[] {"Arm", "MoveResult", false}), this.self);
+          out(new Tuple(new Object[] {"Arm", "MoveResult", this.target, false}), this.self);
         }
       }
     }._initFields(target, jointsLoc);
