@@ -1,0 +1,45 @@
+package runtime.monitoring.casestudy
+
+net TestDueNet physical "localhost:9999" {
+	node CaseStudyExample {
+		val maxMovements = 20
+		
+		val monitorLoc = newloc
+		val safetyLoc = newloc
+		val logLoc = newloc
+		val jointsLoc = newloc
+		var gripperLoc = newloc
+		var sensorLoc = newloc
+
+		out("Level", 0)@safetyLoc
+
+		// Proximity Sensor
+		eval(new ArmProximitySensor(monitorLoc))@self
+		
+		// Movement Sensor
+		eval(new ArmMovementSensor(sensorLoc))@self
+
+		// Give some time to ArmMonitor to retrieve from monitorLoc
+		sleep(1000)
+
+		eval(new ArmMonitor(monitorLoc, safetyLoc, logLoc))@self
+
+		// Give some time to ArmController to retrieve from safetyLoc
+		sleep(1000)
+
+		//eval(new ArmRobot(jointsLoc, gripperLoc))@self
+
+		// CriticalProcess
+//		eval(new ArmController(safetyLoc, logLoc, jointsLoc, gripperLoc, sensorLoc,
+//			new Coordinate(Destination.PICK_COORDINATE),
+//			new Coordinate(Destination.PLACE_COORDINATE),
+//			maxMovements
+//		))@self
+
+        in("ArmControllerEnded")@logLoc
+		println("FINISH")
+		done()
+		
+		
+	}
+}

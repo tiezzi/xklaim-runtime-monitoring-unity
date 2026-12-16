@@ -1,0 +1,87 @@
+package runtime.monitoring.casestudy
+
+import java.io.IOException
+import java.io.OutputStream
+import java.^net.HttpURLConnection
+import java.^net.URI
+import java.nio.charset.StandardCharsets
+import klava.Locality
+
+net TestNet physical "localhost:9999" {
+	node CaseStudyExample {
+		val monitorLoc = newloc
+		val safetyLoc = newloc
+		val logLoc = newloc
+		val jointsLoc = newloc
+		var gripperLoc = newloc
+		var sensorLoc = newloc
+		
+		
+		val invoke = [ String command |
+		val byte[] payload = command.getBytes(StandardCharsets.UTF_8)
+
+		val HttpURLConnection connection = URI.create("http://127.0.0.1:8081/command").toURL().
+			openConnection() as HttpURLConnection
+		try {
+			connection.setRequestMethod("POST");
+			connection.setConnectTimeout(2000);
+			connection.setReadTimeout(2000);
+			connection.setDoOutput(true);
+			connection.setRequestProperty("Content-Type", "text/plain; charset=UTF-8");
+			connection.setFixedLengthStreamingMode(payload.length);
+			val OutputStream output = connection.getOutputStream()
+			try {
+				output.write(payload)
+			} finally {
+				output.close()
+			}
+			val int status = connection.getResponseCode();
+			if (status != HttpURLConnection.HTTP_ACCEPTED) {
+				throw new IOException("Unity returned HTTP " + status);
+			}
+		} finally {
+			connection.disconnect();
+		}
+	]
+		
+
+		out("Level", 0)@safetyLoc
+
+		// Proximity Sensor
+		//eval(new ArmProximitySensor(monitorLoc))@self
+		// Movement Sensor
+		eval(new ArmMovementSensor(sensorLoc))@self
+
+		sleep(2000)
+
+		invoke.apply("move_Normal_to_PICK_COORDINATE")
+		in("ArmMotionCompletedDetected")@sensorLoc
+		invoke.apply("gripper_Grasp")
+		in("GripperGraspCompletedDetected")@sensorLoc
+		invoke.apply("move_Normal_to_PLACE_COORDINATE")
+		in("ArmMotionCompletedDetected")@sensorLoc
+		invoke.apply("gripper_Release")
+		in("GripperReleaseCompletedDetected")@sensorLoc
+		invoke.apply("move_Normal_to_PICK_COORDINATE")
+		sleep(1000)
+		invoke.apply("Halt")
+		sleep(2000)
+		invoke.apply("move_Slowly_to_PICK_COORDINATE")
+		in("ArmMotionCompletedDetected")@sensorLoc
+		invoke.apply("gripper_Grasp")
+		in("GripperGraspCompletedDetected")@sensorLoc
+		invoke.apply("move_Slowly_to_PLACE_COORDINATE")
+		in("ArmMotionCompletedDetected")@sensorLoc
+		invoke.apply("gripper_Release")
+		in("GripperReleaseCompletedDetected")@sensorLoc
+		invoke.apply("move_Slowly_to_PICK_COORDINATE")
+		in("ArmMotionCompletedDetected")@sensorLoc
+
+		
+        in("ArmControllerEnded")@logLoc
+		println("FINISH")
+		done()
+		
+		
+	}
+}
