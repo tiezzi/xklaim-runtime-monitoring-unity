@@ -1,0 +1,38 @@
+package runtime.monitoring.timed.casestudy
+
+import klava.Locality
+import klava.topology.KlavaProcess
+
+proc EscalateExecute(KlavaProcess P0, KlavaProcess P1, KlavaProcess Pdeg,
+		KlavaProcess E, KlavaProcess F, Locality safetyLoc, long tau1, long tau2) {
+	or(
+		proc {
+			read("Level", 0)@safetyLoc
+			executeNodeProcess(P0)
+		},
+		proc {
+			read("Level", 1)@safetyLoc
+			or(
+				proc {
+					read("Level", 2)@safetyLoc
+					executeNodeProcess(E)
+				},
+				proc {
+					if (read("Level", 0)@safetyLoc within tau1) {
+						executeNodeProcess(P1)
+					} else {
+						if (read("Level", 0)@safetyLoc within tau2) {
+							executeNodeProcess(Pdeg)
+						} else {
+							executeNodeProcess(F)
+						}
+					}
+				}
+			)
+		},
+		proc {
+			read("Level", 2)@safetyLoc
+			executeNodeProcess(E)
+		}
+	)
+}
