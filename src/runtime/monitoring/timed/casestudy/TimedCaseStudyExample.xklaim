@@ -8,6 +8,8 @@ net TimedCaseStudyExampleNet physical "localhost:9999" {
 		val logLoc = newloc
 		val jointsLoc = newloc
 		var gripperLoc = newloc
+		val tau1 = 5000L
+		val tau2 = 5000L
 		
 		out("Level", 0)@safetyLoc
 
@@ -32,13 +34,10 @@ net TimedCaseStudyExampleNet physical "localhost:9999" {
 		// CriticalProcess
 		eval(new ArmController(safetyLoc, logLoc, jointsLoc, gripperLoc, movementSensorLoc,
 			new Coordinate(Destination.PICK_COORDINATE),
-			new Coordinate(Destination.PLACE_COORDINATE) 
+			new Coordinate(Destination.PLACE_COORDINATE),
+			tau1, tau2 
 		))@self
 
-        in("ArmControllerEnded")@logLoc
-		println("FINISH")
-		done()
-		
-		
+		in("ArmControllerEnded")@logLoc		
 	}
 }

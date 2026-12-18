@@ -7,7 +7,6 @@ import klava.topology.ClientNode;
 import klava.topology.KlavaNodeCoordinator;
 import klava.topology.LogicalNet;
 import org.eclipse.xtext.xbase.lib.Exceptions;
-import org.eclipse.xtext.xbase.lib.InputOutput;
 import org.mikado.imc.common.IMCException;
 
 @SuppressWarnings("all")
@@ -25,6 +24,8 @@ public class TimedCaseStudyExampleNet extends LogicalNet {
           final PhysicalLocality logLoc = this.newloc();
           final PhysicalLocality jointsLoc = this.newloc();
           PhysicalLocality gripperLoc = this.newloc();
+          final long tau1 = 5000L;
+          final long tau2 = 5000L;
           out(new Tuple(new Object[] {"Level", 0}), safetyLoc);
           ArmProximitySensor _armProximitySensor = new ArmProximitySensor(monitorLoc);
           eval(_armProximitySensor, this.self);
@@ -40,11 +41,9 @@ public class TimedCaseStudyExampleNet extends LogicalNet {
           eval(_armGripperActuator, this.self);
           Coordinate _coordinate = new Coordinate(Destination.PICK_COORDINATE);
           Coordinate _coordinate_1 = new Coordinate(Destination.PLACE_COORDINATE);
-          ArmController _armController = new ArmController(safetyLoc, logLoc, jointsLoc, gripperLoc, movementSensorLoc, _coordinate, _coordinate_1);
+          ArmController _armController = new ArmController(safetyLoc, logLoc, jointsLoc, gripperLoc, movementSensorLoc, _coordinate, _coordinate_1, tau1, tau2);
           eval(_armController, this.self);
           in(new Tuple(new Object[] {"ArmControllerEnded"}), logLoc);
-          InputOutput.<String>println("FINISH");
-          this.done();
         } catch (Throwable _e) {
           throw Exceptions.sneakyThrow(_e);
         }

@@ -2,10 +2,10 @@ package runtime.monitoring.timed.casestudy
 
 proc ArmController(Locality safetyLoc, Locality logLoc,
 	Locality jointsLoc, Locality gripperLoc, Locality sensorLoc,
-	Coordinate pickCoordinate, Coordinate placeCoordinate) {
-		
+	Coordinate pickCoordinate, Coordinate placeCoordinate, long tau1, long tau2) {
+
 	var Boolean grippedItem = false;
-	
+
 	while (!Thread.interrupted) {
 		if (!grippedItem) {
 			executeNodeProcess(
@@ -19,7 +19,9 @@ proc ArmController(Locality safetyLoc, Locality logLoc,
 						out("Grasp")@gripperLoc
 						in("GripperGraspCompletedDetected")@sensorLoc
 						out("Arm", "MoveResult", pickCoordinate, true)@self
-					}
+					},
+					tau1,
+					tau2
 				)
 			)
 			in("Arm", "MoveResult", pickCoordinate, var Boolean pickResult)@self
@@ -45,7 +47,9 @@ proc ArmController(Locality safetyLoc, Locality logLoc,
 						out("Release")@gripperLoc
 						in("GripperReleaseCompletedDetected")@sensorLoc
 						out("Arm", "MoveResult", placeCoordinate, true)@self
-					}
+					},
+					tau1,
+					tau2
 				)
 			)
 			in("Arm", "MoveResult", placeCoordinate, var Boolean placeResult)@self

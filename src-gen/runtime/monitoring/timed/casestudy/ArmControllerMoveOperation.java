@@ -16,12 +16,18 @@ public class ArmControllerMoveOperation extends KlavaProcess {
 
   private KlavaProcess afterMove;
 
-  public ArmControllerMoveOperation(final Locality safetyLoc, final Locality logLoc, final Locality jointsLoc, final Coordinate target, final KlavaProcess afterMove) {
+  private long tau1;
+
+  private long tau2;
+
+  public ArmControllerMoveOperation(final Locality safetyLoc, final Locality logLoc, final Locality jointsLoc, final Coordinate target, final KlavaProcess afterMove, final long tau1, final long tau2) {
     this.safetyLoc = safetyLoc;
     this.logLoc = logLoc;
     this.jointsLoc = jointsLoc;
     this.target = target;
     this.afterMove = afterMove;
+    this.tau1 = tau1;
+    this.tau2 = tau2;
   }
 
   @Override
@@ -43,6 +49,7 @@ public class ArmControllerMoveOperation extends KlavaProcess {
         }
       }
     }._initFields(target, jointsLoc, afterMove);
+    final KlavaProcess normal = _Proc;
     KlavaProcess _Proc_1 = new KlavaProcess() {
       Coordinate target;
       Locality jointsLoc;
@@ -60,6 +67,7 @@ public class ArmControllerMoveOperation extends KlavaProcess {
         }
       }
     }._initFields(target, jointsLoc, afterMove);
+    final KlavaProcess slow = _Proc_1;
     KlavaProcess _Proc_2 = new KlavaProcess() {
       Coordinate target;
       Locality jointsLoc;
@@ -75,7 +83,8 @@ public class ArmControllerMoveOperation extends KlavaProcess {
         }
       }
     }._initFields(target, jointsLoc);
-    LevelGuardedExecute _levelGuardedExecute = new LevelGuardedExecute(this.safetyLoc, this.logLoc, _Proc, _Proc_1, _Proc_2);
-    this.executeNodeProcess(_levelGuardedExecute);
+    final KlavaProcess halt = _Proc_2;
+    EscalateExecute _escalateExecute = new EscalateExecute(normal, normal, slow, halt, halt, this.safetyLoc, this.tau1, this.tau2);
+    this.executeNodeProcess(_escalateExecute);
   }
 }

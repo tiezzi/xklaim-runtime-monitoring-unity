@@ -3,23 +3,22 @@ package runtime.monitoring.timed.casestudy
 import klava.Locality
 
 proc ArmControllerMoveOperation(Locality safetyLoc, Locality logLoc, Locality jointsLoc,
-		Coordinate target, KlavaProcess afterMove) {
-	executeNodeProcess(new LevelGuardedExecute(safetyLoc, logLoc,
-		// normal process
-		proc {
-			out("Move", "Normal", target)@jointsLoc
-			executeNodeProcess(afterMove)			
-		},
-		// reduced process
-		proc{
-			out("Move", "Slowly", target)@jointsLoc
-			executeNodeProcess(afterMove)			
-		},
-		// halt process
-		proc {
-			out("Move", "Halt", target)@jointsLoc
-			out("Arm", "MoveResult", target, false)@self
-		}
-	))
+		Coordinate target, KlavaProcess afterMove, long tau1, long tau2) {
+	val normal = proc {
+		out("Move", "Normal", target)@jointsLoc
+		executeNodeProcess(afterMove)
+
+	}
+	val slow = proc {
+		out("Move", "Slowly", target)@jointsLoc
+		executeNodeProcess(afterMove)
+
+	}
+	val halt = proc {
+		out("Move", "Halt", target)@jointsLoc
+		out("Arm", "MoveResult", target, false)@self
+	}
+
+	executeNodeProcess(new EscalateExecute(normal, normal, slow, halt, halt, safetyLoc, tau1, tau2))
 }
 

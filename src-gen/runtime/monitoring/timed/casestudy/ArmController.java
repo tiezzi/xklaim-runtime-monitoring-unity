@@ -21,7 +21,11 @@ public class ArmController extends KlavaProcess {
 
   private Coordinate placeCoordinate;
 
-  public ArmController(final Locality safetyLoc, final Locality logLoc, final Locality jointsLoc, final Locality gripperLoc, final Locality sensorLoc, final Coordinate pickCoordinate, final Coordinate placeCoordinate) {
+  private long tau1;
+
+  private long tau2;
+
+  public ArmController(final Locality safetyLoc, final Locality logLoc, final Locality jointsLoc, final Locality gripperLoc, final Locality sensorLoc, final Coordinate pickCoordinate, final Coordinate placeCoordinate, final long tau1, final long tau2) {
     this.safetyLoc = safetyLoc;
     this.logLoc = logLoc;
     this.jointsLoc = jointsLoc;
@@ -29,6 +33,8 @@ public class ArmController extends KlavaProcess {
     this.sensorLoc = sensorLoc;
     this.pickCoordinate = pickCoordinate;
     this.placeCoordinate = placeCoordinate;
+    this.tau1 = tau1;
+    this.tau2 = tau2;
   }
 
   @Override
@@ -61,7 +67,9 @@ public class ArmController extends KlavaProcess {
               this.safetyLoc, 
               this.logLoc, 
               this.jointsLoc, 
-              this.pickCoordinate, _Proc);
+              this.pickCoordinate, _Proc, 
+              this.tau1, 
+              this.tau2);
             this.executeNodeProcess(_armControllerMoveOperation);
             Boolean pickResult = null;
             Tuple _Tuple = new Tuple(new Object[] {"Arm", "MoveResult", this.pickCoordinate, Boolean.class});
@@ -99,7 +107,9 @@ public class ArmController extends KlavaProcess {
               this.safetyLoc, 
               this.logLoc, 
               this.jointsLoc, 
-              this.placeCoordinate, _Proc_1);
+              this.placeCoordinate, _Proc_1, 
+              this.tau1, 
+              this.tau2);
             this.executeNodeProcess(_armControllerMoveOperation_1);
             Boolean placeResult = null;
             Tuple _Tuple_1 = new Tuple(new Object[] {"Arm", "MoveResult", this.placeCoordinate, Boolean.class});
