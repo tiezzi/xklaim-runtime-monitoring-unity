@@ -2,7 +2,7 @@ package runtime.monitoring.casestudy
 
 net CaseStudyExampleNet physical "localhost:9999" {
 	node CaseStudyExample {
-		val maxMovements = 20
+		val maxControlIterations = 5000
 		
 		val monitorLoc = newloc
 		var movementSensorLoc = newloc
@@ -11,7 +11,6 @@ net CaseStudyExampleNet physical "localhost:9999" {
 		val jointsLoc = newloc
 		var gripperLoc = newloc
 		
-
 		out("Level", 0)@safetyLoc
 
 		// Proximity Sensor
@@ -28,7 +27,7 @@ net CaseStudyExampleNet physical "localhost:9999" {
 		// Give some time to ArmController to retrieve from safetyLoc
 		sleep(1000)
 
-		//eval(new ArmRobot(jointsLoc, gripperLoc))@self
+		// Movement and gripper actuators
 		eval(new ArmJointsActuator(jointsLoc))@self
 		eval(new ArmGripperActuator(gripperLoc))@self
 
@@ -36,13 +35,11 @@ net CaseStudyExampleNet physical "localhost:9999" {
 		eval(new ArmController(safetyLoc, logLoc, jointsLoc, gripperLoc, movementSensorLoc,
 			new Coordinate(Destination.PICK_COORDINATE),
 			new Coordinate(Destination.PLACE_COORDINATE),
-			maxMovements
+			maxControlIterations
 		))@self
 
         in("ArmControllerEnded")@logLoc
 		println("FINISH")
-		done()
-		
-		
+		done()		
 	}
 }

@@ -1,0 +1,64 @@
+package runtime.monitoring.timed.casestudy
+
+proc ArmController(Locality safetyLoc, Locality logLoc,
+	Locality jointsLoc, Locality gripperLoc, Locality sensorLoc,
+	Coordinate pickCoordinate, Coordinate placeCoordinate) {
+		
+	var Boolean grippedItem = false;
+	
+	while (!Thread.interrupted) {
+		if (!grippedItem) {
+			executeNodeProcess(
+				new ArmControllerMoveOperation(
+					safetyLoc,
+					logLoc,
+					jointsLoc,
+					pickCoordinate,
+					proc {
+						in("ArmMotionCompletedDetected")@sensorLoc
+						out("Grasp")@gripperLoc
+						in("GripperGraspCompletedDetected")@sensorLoc
+						out("Arm", "MoveResult", pickCoordinate, true)@self
+					}
+				)
+			)
+			in("Arm", "MoveResult", pickCoordinate, var Boolean pickResult)@self
+			if (!pickResult) {
+				out("ArmController", "Pick", "Aborted")@logLoc
+				// wait before starting the next iteration
+				sleep(500)
+			} else {
+				out("ArmController", "Pick", "OK")@logLoc
+				grippedItem = true
+			}
+		}
+
+		if (grippedItem) {
+			executeNodeProcess(
+				new ArmControllerMoveOperation(
+					safetyLoc,
+					logLoc,
+					jointsLoc,
+					placeCoordinate,
+					proc {
+						in("ArmMotionCompletedDetected")@sensorLoc
+						out("Release")@gripperLoc
+						in("GripperReleaseCompletedDetected")@sensorLoc
+						out("Arm", "MoveResult", placeCoordinate, true)@self
+					}
+				)
+			)
+			in("Arm", "MoveResult", placeCoordinate, var Boolean placeResult)@self
+			if (!placeResult) {
+				out("ArmController", "Place", "Aborted")@logLoc
+				// wait before starting the next iteration
+				sleep(500)
+			} else {
+				out("ArmController", "Place", "OK")@logLoc
+				grippedItem = false
+			}
+		}
+	}
+
+	out("ArmControllerEnded")@logLoc
+}

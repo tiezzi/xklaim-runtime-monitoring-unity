@@ -19,7 +19,7 @@ public class CaseStudyExampleNet extends LogicalNet {
       @Override
       public void executeProcess() {
         try {
-          final int maxMovements = 20;
+          final int maxControlIterations = 5000;
           final PhysicalLocality monitorLoc = this.newloc();
           PhysicalLocality movementSensorLoc = this.newloc();
           final PhysicalLocality safetyLoc = this.newloc();
@@ -41,7 +41,7 @@ public class CaseStudyExampleNet extends LogicalNet {
           eval(_armGripperActuator, this.self);
           Coordinate _coordinate = new Coordinate(Destination.PICK_COORDINATE);
           Coordinate _coordinate_1 = new Coordinate(Destination.PLACE_COORDINATE);
-          ArmController _armController = new ArmController(safetyLoc, logLoc, jointsLoc, gripperLoc, movementSensorLoc, _coordinate, _coordinate_1, maxMovements);
+          ArmController _armController = new ArmController(safetyLoc, logLoc, jointsLoc, gripperLoc, movementSensorLoc, _coordinate, _coordinate_1, maxControlIterations);
           eval(_armController, this.self);
           in(new Tuple(new Object[] {"ArmControllerEnded"}), logLoc);
           InputOutput.<String>println("FINISH");

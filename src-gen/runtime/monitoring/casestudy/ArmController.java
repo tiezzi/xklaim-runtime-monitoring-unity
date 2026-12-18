@@ -73,47 +73,49 @@ public class ArmController extends KlavaProcess {
             pickResult = (Boolean) _Tuple.getItem(3);
             if ((!(pickResult).booleanValue())) {
               out(new Tuple(new Object[] {"ArmController", "Pick", "Aborted"}), this.logLoc);
-              Thread.sleep(2000);
+              Thread.sleep(500);
             } else {
               out(new Tuple(new Object[] {"ArmController", "Pick", "OK"}), this.logLoc);
               grippedItem = Boolean.valueOf(true);
             }
           }
-          KlavaProcess _Proc_1 = new KlavaProcess() {
-            Locality sensorLoc;
-            Locality gripperLoc;
-            Coordinate placeCoordinate;
-            private KlavaProcess _initFields(Locality sensorLoc, Locality gripperLoc, Coordinate placeCoordinate) {
-              this.sensorLoc = sensorLoc;
-              this.gripperLoc = gripperLoc;
-              this.placeCoordinate = placeCoordinate;
-              return this;
-            }
-            @Override public void executeProcess() {
-              {
-                in(new Tuple(new Object[] {"ArmMotionCompletedDetected"}), this.sensorLoc);
-                out(new Tuple(new Object[] {"Release"}), this.gripperLoc);
-                in(new Tuple(new Object[] {"GripperReleaseCompletedDetected"}), this.sensorLoc);
-                out(new Tuple(new Object[] {"Arm", "MoveResult", this.placeCoordinate, true}), this.self);
+          if ((grippedItem).booleanValue()) {
+            KlavaProcess _Proc_1 = new KlavaProcess() {
+              Locality sensorLoc;
+              Locality gripperLoc;
+              Coordinate placeCoordinate;
+              private KlavaProcess _initFields(Locality sensorLoc, Locality gripperLoc, Coordinate placeCoordinate) {
+                this.sensorLoc = sensorLoc;
+                this.gripperLoc = gripperLoc;
+                this.placeCoordinate = placeCoordinate;
+                return this;
               }
+              @Override public void executeProcess() {
+                {
+                  in(new Tuple(new Object[] {"ArmMotionCompletedDetected"}), this.sensorLoc);
+                  out(new Tuple(new Object[] {"Release"}), this.gripperLoc);
+                  in(new Tuple(new Object[] {"GripperReleaseCompletedDetected"}), this.sensorLoc);
+                  out(new Tuple(new Object[] {"Arm", "MoveResult", this.placeCoordinate, true}), this.self);
+                }
+              }
+            }._initFields(sensorLoc, gripperLoc, placeCoordinate);
+            ArmControllerMoveOperation _armControllerMoveOperation_1 = new ArmControllerMoveOperation(
+              this.safetyLoc, 
+              this.logLoc, 
+              this.jointsLoc, 
+              this.placeCoordinate, _Proc_1);
+            this.executeNodeProcess(_armControllerMoveOperation_1);
+            Boolean placeResult = null;
+            Tuple _Tuple_1 = new Tuple(new Object[] {"Arm", "MoveResult", this.placeCoordinate, Boolean.class});
+            in(_Tuple_1, this.self);
+            placeResult = (Boolean) _Tuple_1.getItem(3);
+            if ((!(placeResult).booleanValue())) {
+              out(new Tuple(new Object[] {"ArmController", "Place", "Aborted"}), this.logLoc);
+              Thread.sleep(500);
+            } else {
+              out(new Tuple(new Object[] {"ArmController", "Place", "OK"}), this.logLoc);
+              grippedItem = Boolean.valueOf(false);
             }
-          }._initFields(sensorLoc, gripperLoc, placeCoordinate);
-          ArmControllerMoveOperation _armControllerMoveOperation_1 = new ArmControllerMoveOperation(
-            this.safetyLoc, 
-            this.logLoc, 
-            this.jointsLoc, 
-            this.placeCoordinate, _Proc_1);
-          this.executeNodeProcess(_armControllerMoveOperation_1);
-          Boolean placeResult = null;
-          Tuple _Tuple_1 = new Tuple(new Object[] {"Arm", "MoveResult", this.placeCoordinate, Boolean.class});
-          in(_Tuple_1, this.self);
-          placeResult = (Boolean) _Tuple_1.getItem(3);
-          if ((!(placeResult).booleanValue())) {
-            out(new Tuple(new Object[] {"ArmController", "Place", "Aborted"}), this.logLoc);
-            Thread.sleep(2000);
-          } else {
-            out(new Tuple(new Object[] {"ArmController", "Place", "OK"}), this.logLoc);
-            grippedItem = Boolean.valueOf(false);
           }
           numberOfIterations++;
         }

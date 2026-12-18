@@ -1,0 +1,105 @@
+package runtime.monitoring.timed.casestudy
+
+import com.sun.^net.httpserver.HttpExchange
+import com.sun.^net.httpserver.HttpServer
+import java.^net.InetSocketAddress
+import java.util.concurrent.atomic.AtomicInteger
+import klava.Locality
+
+proc ArmMovementSensor(Locality sensorLoc) {
+	val AtomicInteger armMotionCompletedCount = new AtomicInteger()
+	val AtomicInteger gripperGraspCompletedCount = new AtomicInteger()
+	val AtomicInteger gripperReleaseCompletedCount = new AtomicInteger()
+	
+	
+	val handleArmMotionCompleted = [HttpExchange exchange |
+		try {
+			if (!"/armMotionCompleted".equals(exchange.getRequestURI().getPath())) {
+				exchange.sendResponseHeaders(404, -1);
+				return;
+			}
+			if (!"POST".equals(exchange.getRequestMethod())) {
+				exchange.getResponseHeaders().set("Allow", "POST");
+				exchange.sendResponseHeaders(405, -1);
+				return;
+			}
+
+			try {
+				// arm motion completed detected
+				val int count = armMotionCompletedCount.incrementAndGet()
+				//println("ArmMotionCompletedDetected (total: " + count + ")")
+				out("ArmMotionCompletedDetected")@sensorLoc								
+				exchange.sendResponseHeaders(204, -1);
+			} catch (RuntimeException error) {
+				error.printStackTrace();
+				exchange.sendResponseHeaders(500, -1);
+			}
+		} finally {
+			exchange.close();
+		}
+	]
+	
+	val handleGripperGraspCompleted = [HttpExchange exchange |
+		try {
+			if (!"/gripperGraspCompleted".equals(exchange.getRequestURI().getPath())) {
+				exchange.sendResponseHeaders(404, -1);
+				return;
+			}
+			if (!"POST".equals(exchange.getRequestMethod())) {
+				exchange.getResponseHeaders().set("Allow", "POST");
+				exchange.sendResponseHeaders(405, -1);
+				return;
+			}
+
+			try {
+				// gripper grasp completed detected
+				val int count = gripperGraspCompletedCount.incrementAndGet()
+				//println("GripperGraspCompletedDetected (total: " + count + ")")
+				out("GripperGraspCompletedDetected")@sensorLoc
+				exchange.sendResponseHeaders(204, -1);
+			} catch (RuntimeException error) {
+				error.printStackTrace();
+				exchange.sendResponseHeaders(500, -1);
+			}
+		} finally {
+			exchange.close();
+		}
+	]
+	
+	val handleGripperReleaseCompleted = [HttpExchange exchange |
+		try {
+			if (!"/gripperReleaseCompleted".equals(exchange.getRequestURI().getPath())) {
+				exchange.sendResponseHeaders(404, -1);
+				return;
+			}
+			if (!"POST".equals(exchange.getRequestMethod())) {
+				exchange.getResponseHeaders().set("Allow", "POST");
+				exchange.sendResponseHeaders(405, -1);
+				return;
+			}
+
+			try {
+				// gripper release completed detected
+				val int count = gripperReleaseCompletedCount.incrementAndGet()
+				//println("GripperReleaseCompletedDetected (total: " + count + ")")
+				out("GripperReleaseCompletedDetected")@sensorLoc
+				exchange.sendResponseHeaders(204, -1);
+			} catch (RuntimeException error) {
+				error.printStackTrace();
+				exchange.sendResponseHeaders(500, -1);
+			}
+		} finally {
+			exchange.close();
+		}
+	]
+	
+	
+	val HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 8082), 0)
+	server.createContext("/armMotionCompleted", handleArmMotionCompleted);
+	server.createContext("/gripperGraspCompleted", handleGripperGraspCompleted);
+	server.createContext("/gripperReleaseCompleted", handleGripperReleaseCompleted);
+		server.start();
+		println("ArmMovementSensor listening on:\n " + "http://127.0.0.1:8082/armMotionCompleted\n"
+				+ "http://127.0.0.1:8082/gripperGraspCompleted\n" + "http://127.0.0.1:8082/gripperReleaseCompleted\n");
+	
+}

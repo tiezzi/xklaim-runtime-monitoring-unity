@@ -1,0 +1,113 @@
+package runtime.monitoring.timed.casestudy
+
+import com.sun.^net.httpserver.HttpExchange
+import com.sun.^net.httpserver.HttpServer
+import java.^net.InetSocketAddress
+import java.util.concurrent.atomic.AtomicInteger
+import klava.Locality
+
+proc ArmProximitySensor(Locality monitorLoc) {
+	val AtomicInteger emergencyCount = new AtomicInteger()
+	val AtomicInteger warningCount = new AtomicInteger()
+	
+	val handleEmergency = [HttpExchange exchange |
+		try {
+			if (!"/emergency".equals(exchange.getRequestURI().getPath())) {
+				exchange.sendResponseHeaders(404, -1);
+				return;
+			}
+			if (!"POST".equals(exchange.getRequestMethod())) {
+				exchange.getResponseHeaders().set("Allow", "POST");
+				exchange.sendResponseHeaders(405, -1);
+				return;
+			}
+
+			try {
+				// emergency detected
+				val int count = emergencyCount.incrementAndGet()
+				println("EmergencyDetected (total: " + count + ")")
+				if (!read_nb("EmergencyDetected")@monitorLoc){
+					in_nb(var String s)@monitorLoc
+					out("EmergencyDetected")@monitorLoc
+				}								
+				exchange.sendResponseHeaders(204, -1);
+			} catch (RuntimeException error) {
+				error.printStackTrace();
+				exchange.sendResponseHeaders(500, -1);
+			}
+		} finally {
+			exchange.close();
+		}
+	]
+	
+	
+	val handleWarning = [HttpExchange exchange |
+		try {
+			if (!"/warning".equals(exchange.getRequestURI().getPath())) {
+				exchange.sendResponseHeaders(404, -1);
+				return;
+			}
+			if (!"POST".equals(exchange.getRequestMethod())) {
+				exchange.getResponseHeaders().set("Allow", "POST");
+				exchange.sendResponseHeaders(405, -1);
+				return;
+			}
+
+			try {
+				// warning detected
+				val int count = warningCount.incrementAndGet()
+		        println("WarningDetected (total: " + count + ")");
+		        if (!read_nb("WarningDetected")@monitorLoc){
+					in_nb(var String s)@monitorLoc
+					out("WarningDetected")@monitorLoc
+				}
+				exchange.sendResponseHeaders(204, -1);
+			} catch (RuntimeException error) {
+				error.printStackTrace();
+				exchange.sendResponseHeaders(500, -1);
+			}
+		} finally {
+			exchange.close();
+		}
+	]
+	
+	val handleNormal = [HttpExchange exchange |
+		try {
+			if (!"/normal".equals(exchange.getRequestURI().getPath())) {
+				exchange.sendResponseHeaders(404, -1);
+				return;
+			}
+			if (!"POST".equals(exchange.getRequestMethod())) {
+				exchange.getResponseHeaders().set("Allow", "POST");
+				exchange.sendResponseHeaders(405, -1);
+				return;
+			}
+
+			try {
+				// normal restored
+				println("NormalRestored");
+				if (!read_nb("NormalRestored")@monitorLoc){
+					in_nb(var String s)@monitorLoc
+					out("NormalRestored")@monitorLoc
+				}				
+				exchange.sendResponseHeaders(204, -1);
+			} catch (RuntimeException error) {
+				error.printStackTrace();
+				exchange.sendResponseHeaders(500, -1);
+			}
+		} finally {
+			exchange.close();
+		}
+	]
+	
+	val HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 8080), 0)
+	server.createContext("/emergency", handleEmergency);
+	server.createContext("/warning", handleWarning);
+	server.createContext("/normal", handleNormal);
+		server.start();
+		println("ArmProximitySensor listening on:\n " + "http://127.0.0.1:8080/emergency\n"
+				+ "http://127.0.0.1:8080/warning\n" + "http://127.0.0.1:8080/normal\n");
+	
+	// init the proximity status to normal			
+    out("NormalRestored")@monitorLoc				
+}

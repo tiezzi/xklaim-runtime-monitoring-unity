@@ -1,0 +1,55 @@
+package runtime.monitoring.timed.casestudy
+
+import java.io.IOException
+import java.io.OutputStream
+import java.^net.HttpURLConnection
+import java.^net.URI
+import java.nio.charset.StandardCharsets
+import klava.Locality
+
+proc ArmJointsActuator(Locality jointsLoc) {
+
+	val invoke = [ String command |
+		val byte[] payload = command.getBytes(StandardCharsets.UTF_8)
+
+		val HttpURLConnection connection = URI.create("http://127.0.0.1:8081/command").toURL().
+			openConnection() as HttpURLConnection
+		try {
+			connection.setRequestMethod("POST");
+			connection.setConnectTimeout(2000);
+			connection.setReadTimeout(2000);
+			connection.setDoOutput(true);
+			connection.setRequestProperty("Content-Type", "text/plain; charset=UTF-8");
+			connection.setFixedLengthStreamingMode(payload.length);
+			val OutputStream output = connection.getOutputStream()
+			try {
+				output.write(payload)
+			} finally {
+				output.close()
+			}
+			val int status = connection.getResponseCode();
+			if (status != HttpURLConnection.HTTP_ACCEPTED) {
+				throw new IOException("Unity returned HTTP " + status);
+			}
+		} finally {
+			connection.disconnect();
+		}
+	]
+
+	while (!Thread.interrupted) {
+		in("Move", var String moveAct, var Coordinate target)@jointsLoc
+		// actuate the arm move
+		// println("ArmRobot Move(" + target + "): " + moveAct)
+		if (moveAct.equals("Halt")) {
+			invoke.apply("Halt")
+		} else {
+			val String moveAction = "move_" + moveAct + "_to_" + target
+			invoke.apply(moveAction)
+		}
+	}
+}
+
+
+
+
+

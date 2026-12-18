@@ -1,12 +1,12 @@
 package runtime.monitoring.casestudy
 
-
 proc ArmController(Locality safetyLoc, Locality logLoc,
 	Locality jointsLoc, Locality gripperLoc, Locality sensorLoc,
 	Coordinate pickCoordinate, Coordinate placeCoordinate, int maxIterations) {
-
-	var int numberOfIterations = 0
-	var Boolean grippedItem = false;
+		
+	var int numberOfIterations = 0	
+	var Boolean grippedItem = false
+	
 	while (!Thread.interrupted && numberOfIterations < maxIterations) {
 		if (!grippedItem) {
 			executeNodeProcess(
@@ -27,37 +27,38 @@ proc ArmController(Locality safetyLoc, Locality logLoc,
 			if (!pickResult) {
 				out("ArmController", "Pick", "Aborted")@logLoc
 				// wait before starting the next iteration
-				sleep(2000)
+				sleep(500)
 			} else {
 				out("ArmController", "Pick", "OK")@logLoc
 				grippedItem = true
 			}
 		}
 
-		executeNodeProcess(
-			new ArmControllerMoveOperation(
-				safetyLoc,
-				logLoc,
-				jointsLoc,
-				placeCoordinate,
-				proc {
-					in("ArmMotionCompletedDetected")@sensorLoc
-					out("Release")@gripperLoc
-					in("GripperReleaseCompletedDetected")@sensorLoc
-					out("Arm", "MoveResult", placeCoordinate, true)@self
-				}
+		if (grippedItem) {
+			executeNodeProcess(
+				new ArmControllerMoveOperation(
+					safetyLoc,
+					logLoc,
+					jointsLoc,
+					placeCoordinate,
+					proc {
+						in("ArmMotionCompletedDetected")@sensorLoc
+						out("Release")@gripperLoc
+						in("GripperReleaseCompletedDetected")@sensorLoc
+						out("Arm", "MoveResult", placeCoordinate, true)@self
+					}
+				)
 			)
-		)
-		in("Arm", "MoveResult", placeCoordinate, var Boolean placeResult)@self
-		if (!placeResult) {
-			out("ArmController", "Place", "Aborted")@logLoc
-			// wait before starting the next iteration
-			sleep(2000)
-		} else {
-			out("ArmController", "Place", "OK")@logLoc
-			grippedItem = false
+			in("Arm", "MoveResult", placeCoordinate, var Boolean placeResult)@self
+			if (!placeResult) {
+				out("ArmController", "Place", "Aborted")@logLoc
+				// wait before starting the next iteration
+				sleep(500)
+			} else {
+				out("ArmController", "Place", "OK")@logLoc
+				grippedItem = false
+			}
 		}
-		
 		numberOfIterations++
 	}
 
