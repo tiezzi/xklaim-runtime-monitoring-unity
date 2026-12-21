@@ -19,11 +19,11 @@ public class TimedCaseStudyExampleNet extends LogicalNet {
       public void executeProcess() {
         try {
           final PhysicalLocality monitorLoc = this.newloc();
-          PhysicalLocality movementSensorLoc = this.newloc();
+          final PhysicalLocality movementSensorLoc = this.newloc();
           final PhysicalLocality safetyLoc = this.newloc();
           final PhysicalLocality logLoc = this.newloc();
           final PhysicalLocality jointsLoc = this.newloc();
-          PhysicalLocality gripperLoc = this.newloc();
+          final PhysicalLocality gripperLoc = this.newloc();
           final long tau1 = 5000L;
           final long tau2 = 5000L;
           out(new Tuple(new Object[] {"Level", 0}), safetyLoc);
