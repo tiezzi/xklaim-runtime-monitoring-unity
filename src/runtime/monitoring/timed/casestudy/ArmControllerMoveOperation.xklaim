@@ -7,12 +7,10 @@ proc ArmControllerMoveOperation(Locality safetyLoc, Locality logLoc, Locality jo
 	val normal = proc {
 		out("Move", "Normal", target)@jointsLoc
 		executeNodeProcess(afterMove)
-
 	}
 	val slow = proc {
 		out("Move", "Slowly", target)@jointsLoc
 		executeNodeProcess(afterMove)
-
 	}
 	val halt = proc {
 		out("Move", "Halt", target)@jointsLoc

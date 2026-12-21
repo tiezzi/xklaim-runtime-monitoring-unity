@@ -3,14 +3,15 @@ package runtime.monitoring.timed.casestudy
 net TimedCaseStudyExampleNet physical "localhost:9999" {
 	node TimedCaseStudyExample {
 		val monitorLoc = newloc
-		var movementSensorLoc = newloc
+		val movementSensorLoc = newloc
 		val safetyLoc = newloc
 		val logLoc = newloc
 		val jointsLoc = newloc
-		var gripperLoc = newloc
+		val gripperLoc = newloc
 		val tau1 = 5000L
 		val tau2 = 5000L
 		
+		// Establish the initial safe state: level 0
 		out("Level", 0)@safetyLoc
 
 		// Proximity Sensor
