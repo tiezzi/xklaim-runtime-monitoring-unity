@@ -16,7 +16,7 @@ The case study connects an X-Klaim controller and runtime monitor to a Unity sim
 ## Requirements
 
 - **Unity Editor 6000.3.10f1**, the version recorded in [`unity-src/ProjectSettings/ProjectVersion.txt`](unity-src/ProjectSettings/ProjectVersion.txt). Open the `unity-src` directory as the Unity project.
-- **JDK 21** and Eclipse with [X-Klaim support](https://github.com/LorenzoBettini/xklaim). The upstream project provides [Eclipse distributions with X-Klaim installed](https://sourceforge.net/projects/xklaim/files/products/) and an [Eclipse update site](https://lorenzobettini.github.io/xklaim-releases/).
+- **JDK 21** and Eclipse with [X-Klaim](https://github.com/LorenzoBettini/xklaim) support. The upstream project provides [Eclipse distributions with X-Klaim installed](https://sourceforge.net/projects/xklaim/files/products/) and an [Eclipse update site](https://lorenzobettini.github.io/xklaim-releases/).
 - The Eclipse project requires the `xklaim.runtime` bundle and uses the Java, PDE, and Xtext natures declared in [`.project`](.project). There is no Maven or Gradle build file in this repository.
 - Ports **8080**, **8081**, **8082**, and **9999** must be available. The integration uses hard-coded loopback addresses, so Unity and X-Klaim must run on the same computer.
 
