@@ -37,8 +37,8 @@ The case study connects an X-Klaim controller and runtime monitor to a Unity sim
 
 The timed network sets `tau1 = 5000L` and `tau2 = 5000L` (milliseconds; five seconds each) in [`TimedCaseStudyExample.xklaim`](src/runtime/monitoring/timed/casestudy/TimedCaseStudyExample.xklaim). At the start of each arm-movement operation, [`EscalateExecute.xklaim`](src/runtime/monitoring/timed/casestudy/EscalateExecute.xklaim) applies this policy:
 
-|  Safety level code | Decision for the next movement |
-| ------ | ------ |
+|  Safety level | Decision for the next movement |
+| --- | --- |
 | 0 — normal | Issue a normal-speed movement. |
 | 1 — warning | Wait up to `tau1` for level 0 and then move normally. If it is restored only during the following `tau2`, move slowly. If neither wait succeeds, issue `Halt`. |
 | 2 — emergency | Issue `Halt`; an emergency can preempt the pending warning-level wait. |
