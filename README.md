@@ -8,11 +8,10 @@ The case study connects an X-Klaim controller and runtime monitor to a Unity sim
 
 | Path | Contents |
 | --- | --- |
-| [`src/runtime/monitoring/timed/casestudy/`](src/runtime/monitoring/timed/casestudy/) | Main case study with timeout-based escalation (`TimedCaseStudyExample.xklaim`, `EscalateExecute.xklaim`, controller, monitor, sensors, and actuators). |
-| [`src/runtime/monitoring/casestudy/`](src/runtime/monitoring/casestudy/) | Comparison implementation with immediate level-based decisions and no timeout windows. |
-| [`src/runtime/monitoring/`](src/runtime/monitoring/) | Smaller examples of monitoring and guarded execution. |
-| [`src-gen/`](src-gen/) | Generated Java sources, including the two case-study `Main` classes. |
-| [`unity-src/`](unity-src/) | Unity project, including [`Assets/Scenes/SampleScene.unity`](unity-src/Assets/Scenes/SampleScene.unity) and the C# HTTP bridge. |
+| [`src/runtime/monitoring/timed/casestudy/`](src/runtime/monitoring/timed/casestudy/) | X-Klaim code of the case study with timeout-based escalation. |
+| [`src/runtime/monitoring/casestudy/`](src/runtime/monitoring/casestudy/) | Comparison implementation with no timeout windows. |
+| [`src-gen/`](src-gen/) | Generated Java sources. |
+| [`unity-src/`](unity-src/) | Unity project, including the scene and the C# HTTP bridge. |
 
 ## Requirements
 
