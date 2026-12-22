@@ -30,10 +30,9 @@ The case study connects an X-Klaim controller and runtime monitor to a Unity sim
 2. In Unity, open `Assets/Scenes/SampleScene.unity` and press **Play**. The robotic arm component starts its command listener at `127.0.0.1:8081` when the scene starts. Leave Unity in Play mode.
 3. In the X-Klaim-enabled Eclipse, choose **File → Import → General → Existing Projects into Workspace** and select the cloned repository directory. Use a Java 21 JDK for the project and let Eclipse build it.
 4. Run `src/runtime/monitoring/timed/casestudy/TimedCaseStudyExample.xklaim` as an **XKlaim Application**. Alternatively, run the generated `runtime.monitoring.timed.casestudy.TimedCaseStudyExampleMain` as a Java application. The X-Klaim console should report that `ArmProximitySensor` is listening on port 8080 and `ArmMovementSensor` on port 8082.
-5. In Unity's Game view, move the operator with **W/A/S/D** or the **arrow keys**. Moving into the outer safety zone sends a warning; moving into the inner zone sends an emergency event; leaving both zones restores the normal level. Keep the operator in the outer zone when the controller requests its next movement to exercise the timeout policy. Watch the X-Klaim console for `-- Warning Level 1`, `-- Emergency Level 2`, and `-- Normal Level 0`, and the Unity Console for arm commands and completion events.
+5. In Unity's Game view, move the operator with **W/A/S/D** or the **arrow keys**. Moving into the outer safety zone sends a warning; moving into the inner zone sends an emergency event; leaving both zones restores the normal level. Keep the operator in the outer zone when the controller requests its next movement to exercise the timeout policy.
 6. To finish, terminate the X-Klaim application in Eclipse and stop Play mode in Unity. Stop an existing run before starting either variant again, so the ports can be rebound.
 
-The controller begins with safety level 0 and repeatedly picks a package from the conveyor and places it on the cart. It waits for movement and gripper completion events before issuing the next action.
 
 ## Timed safety policy
 
