@@ -43,29 +43,13 @@ The timed network sets `tau1 = 5000L` and `tau2 = 5000L` (milliseconds; five sec
 | 1 | warning | Wait up to `tau1` for level 0 and then move normally. If it is restored only during the following `tau2`, move slowly. If neither wait succeeds, issue `Halt`. |
 | 2 | emergency | Issue `Halt`; an emergency can preempt the pending warning-level wait. |
 
-## Local communication
-
-| Port | Listener | Purpose |
-| --- | --- | --- |
-| `8080` | X-Klaim proximity sensor | Unity posts `/normal`, `/warning`, or `/emergency`. |
-| `8081` | Unity arm component | X-Klaim posts movement, gripper, or `Halt` commands to `/command`. |
-| `8082` | X-Klaim movement sensor | Unity posts `/armMotionCompleted`, `/gripperGraspCompleted`, or `/gripperReleaseCompleted`. |
-| `9999` | X-Klaim network | Locality used by the case-study network. |
-
-All HTTP calls use `POST`. The endpoint addresses are defined in [`RoboticArmActuatorsAndSensors.cs`](unity-src/Assets/Scripts/RoboticArmActuatorsAndSensors.cs) and the sensor and actuator files in the timed case-study directory.
-
-## Run the comparison variant
-
-To compare the level-based implementation without timeout windows, stop the timed run and launch `src/runtime/monitoring/casestudy/CaseStudyExample.xklaim` as an **XKlaim Application**, or run `runtime.monitoring.casestudy.CaseStudyExampleMain`. In that variant, level 0 selects normal movement, level 1 selects slow movement immediately, and level 2 selects `Halt`. Do not run both variants together: they use the same local ports.
-
 ## If the integration does not start
 
 - If Eclipse reports an unresolved `xklaim.runtime` bundle or does not recognize `.xklaim` files, install or use an Eclipse distribution with X-Klaim support and check that the project uses JDK 21.
 - If Unity reports `Could not start Java command listener`, another process may already be using port 8081. Stop the previous Unity Play session or other listener and try again.
 - If the arm receives no commands, check that Unity is in Play mode before starting X-Klaim and that the X-Klaim console reports listeners on ports 8080 and 8082. The two applications must run on the same machine.
 
-
-# Publications
+## Publications
 
 Here is a list of publications related to the use of X-KLAIM for developing robotics applications, in reverse chronological order:
 
