@@ -3,15 +3,9 @@ package runtime.monitoring.timed.casestudy
 import com.sun.^net.httpserver.HttpExchange
 import com.sun.^net.httpserver.HttpServer
 import java.^net.InetSocketAddress
-import java.util.concurrent.atomic.AtomicInteger
 import klava.Locality
 
 proc ArmMovementSensor(Locality sensorLoc) {
-	val AtomicInteger armMotionCompletedCount = new AtomicInteger()
-	val AtomicInteger gripperGraspCompletedCount = new AtomicInteger()
-	val AtomicInteger gripperReleaseCompletedCount = new AtomicInteger()
-	
-	
 	val handleArmMotionCompleted = [HttpExchange exchange |
 		try {
 			if (!"/armMotionCompleted".equals(exchange.getRequestURI().getPath())) {
@@ -25,9 +19,6 @@ proc ArmMovementSensor(Locality sensorLoc) {
 			}
 
 			try {
-				// arm motion completed detected
-				val int count = armMotionCompletedCount.incrementAndGet()
-				//println("ArmMotionCompletedDetected (total: " + count + ")")
 				out("ArmMotionCompletedDetected")@sensorLoc								
 				exchange.sendResponseHeaders(204, -1);
 			} catch (RuntimeException error) {
@@ -52,9 +43,6 @@ proc ArmMovementSensor(Locality sensorLoc) {
 			}
 
 			try {
-				// gripper grasp completed detected
-				val int count = gripperGraspCompletedCount.incrementAndGet()
-				//println("GripperGraspCompletedDetected (total: " + count + ")")
 				out("GripperGraspCompletedDetected")@sensorLoc
 				exchange.sendResponseHeaders(204, -1);
 			} catch (RuntimeException error) {
@@ -79,9 +67,6 @@ proc ArmMovementSensor(Locality sensorLoc) {
 			}
 
 			try {
-				// gripper release completed detected
-				val int count = gripperReleaseCompletedCount.incrementAndGet()
-				//println("GripperReleaseCompletedDetected (total: " + count + ")")
 				out("GripperReleaseCompletedDetected")@sensorLoc
 				exchange.sendResponseHeaders(204, -1);
 			} catch (RuntimeException error) {

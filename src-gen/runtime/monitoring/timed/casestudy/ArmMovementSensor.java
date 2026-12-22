@@ -4,7 +4,6 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpServer;
 import java.net.InetSocketAddress;
-import java.util.concurrent.atomic.AtomicInteger;
 import klava.Locality;
 import klava.Tuple;
 import klava.topology.KlavaProcess;
@@ -23,9 +22,6 @@ public class ArmMovementSensor extends KlavaProcess {
   @Override
   public void executeProcess() {
     try {
-      final AtomicInteger armMotionCompletedCount = new AtomicInteger();
-      final AtomicInteger gripperGraspCompletedCount = new AtomicInteger();
-      final AtomicInteger gripperReleaseCompletedCount = new AtomicInteger();
       final Procedure1<HttpExchange> _function = (HttpExchange exchange) -> {
         try {
           try {
@@ -43,7 +39,6 @@ public class ArmMovementSensor extends KlavaProcess {
               return;
             }
             try {
-              final int count = armMotionCompletedCount.incrementAndGet();
               out(new Tuple(new Object[] {"ArmMotionCompletedDetected"}), this.sensorLoc);
               exchange.sendResponseHeaders(204, (-1));
             } catch (final Throwable _t) {
@@ -80,7 +75,6 @@ public class ArmMovementSensor extends KlavaProcess {
               return;
             }
             try {
-              final int count = gripperGraspCompletedCount.incrementAndGet();
               out(new Tuple(new Object[] {"GripperGraspCompletedDetected"}), this.sensorLoc);
               exchange.sendResponseHeaders(204, (-1));
             } catch (final Throwable _t) {
@@ -117,7 +111,6 @@ public class ArmMovementSensor extends KlavaProcess {
               return;
             }
             try {
-              final int count = gripperReleaseCompletedCount.incrementAndGet();
               out(new Tuple(new Object[] {"GripperReleaseCompletedDetected"}), this.sensorLoc);
               exchange.sendResponseHeaders(204, (-1));
             } catch (final Throwable _t) {
