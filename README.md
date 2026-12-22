@@ -2,7 +2,7 @@
 
 Source code for the robotic pick-and-place case study in **“Extending Klaim with Time-Bounded Tuple-Space Coordination for Runtime Monitoring of Robotic Software”** by Lorenzo Bettini, Rosario Pugliese, and Francesco Tiezzi.
 
-The repository connects an X-Klaim controller and runtime monitor to a Unity simulation of a conveyor, a robotic arm, a loading cart, and a movable human operator. The timed case study uses bounded waits for a safe proximity level before issuing the next arm movement. The setup runs entirely on one computer and controls a simulated arm, not physical hardware.
+The case study connects an X-Klaim controller and runtime monitor to a Unity simulation of a conveyor, a robotic arm, a loading cart, and a movable human operator. The timed case study uses bounded waits for a safe proximity level before issuing the next arm movement. The setup runs entirely on one computer and controls a simulated arm, not physical hardware.
 
 ## Repository layout
 
