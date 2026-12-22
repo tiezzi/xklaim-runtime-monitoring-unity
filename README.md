@@ -33,18 +33,15 @@ The case study connects an X-Klaim controller and runtime monitor to a Unity sim
 5. In Unity's Game view, move the operator with **W/A/S/D** or the **arrow keys**. Moving into the outer safety zone sends a warning; moving into the inner zone sends an emergency event; leaving both zones restores the normal level. Keep the operator in the outer zone when the controller requests its next movement to exercise the timeout policy.
 6. To finish, terminate the X-Klaim application in Eclipse and stop Play mode in Unity. Stop an existing run before starting either variant again, so the ports can be rebound.
 
-
 ## Timed safety policy
 
 The timed network sets `tau1 = 5000L` and `tau2 = 5000L` (milliseconds; five seconds each) in [`TimedCaseStudyExample.xklaim`](src/runtime/monitoring/timed/casestudy/TimedCaseStudyExample.xklaim). At the start of each arm-movement operation, [`EscalateExecute.xklaim`](src/runtime/monitoring/timed/casestudy/EscalateExecute.xklaim) applies this policy:
 
-| Safety level | Decision for the next movement |
+|  Safety level   | Decision for the next movement |
 | --- | --- |
 | **0 — normal** | Issue a normal-speed movement. |
 | **1 — warning** | Wait up to `tau1` for level 0 and then move normally. If it is restored only during the following `tau2`, move slowly. If neither wait succeeds, issue `Halt`. |
 | **2 — emergency** | Issue `Halt`; an emergency can preempt the pending warning-level wait. |
-
-The timeout values govern the X-Klaim tuple-space waits. They do **not** establish a measured end-to-end bound for HTTP delivery or physical stopping. The safety decision is made when a movement is requested; an already executing movement is not necessarily stopped as soon as the operator changes zones.
 
 ## Local communication
 
